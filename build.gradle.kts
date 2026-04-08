@@ -52,7 +52,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_loader_version")}")
 
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
-    modImplementation("com.terraformersmc:modmenu:16.0.0")
+    modImplementation("com.terraformersmc:modmenu:17.0.0")
 }
 
 tasks.processResources {
