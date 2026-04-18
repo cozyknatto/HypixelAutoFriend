@@ -1,8 +1,8 @@
 package app.Kotzi.hypixelautofriend.client
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
-import net.minecraft.client.MinecraftClient
-import net.minecraft.text.Text
+import net.minecraft.client.Minecraft
+import net.minecraft.network.chat.Component
 import java.util.regex.Pattern
 
 /**
@@ -26,7 +26,7 @@ object AutoFriendHandler {
         ClientReceiveMessageEvents.ALLOW_GAME.register(::onGameMessage)
     }
 
-    private fun onGameMessage(message: Text, overlay: Boolean): Boolean {
+    private fun onGameMessage(message: Component, overlay: Boolean): Boolean {
         if (!HypixelAutoFriendConfig.autoFriendEnabled) return true
         if (HypixelAutoFriendConfig.onlyOnHypixel && !isOnHypixel()) return true
         if (overlay) return true
@@ -47,16 +47,16 @@ object AutoFriendHandler {
     }
 
     private fun sendFriendAccept(playerName: String) {
-        val client = MinecraftClient.getInstance()
+        val client = Minecraft.getInstance()
         val player = client.player ?: return
-        val connection = player.networkHandler ?: return
+        val connection = player.connection ?: return
 
-        connection.sendChatCommand("friend $playerName")
+        connection.sendCommand("friend $playerName")
     }
 
     private fun isOnHypixel(): Boolean {
-        val client = MinecraftClient.getInstance()
-        val address = client.currentServerEntry?.address ?: return false
+        val client = Minecraft.getInstance()
+        val address = client.currentServer?.ip ?: return false
         return address.contains("hypixel", ignoreCase = true)
     }
 }

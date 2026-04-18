@@ -2,10 +2,10 @@ package app.Kotzi.hypixelautofriend.client
 
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.context.CommandContext
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import net.minecraft.text.Text
+import net.minecraft.network.chat.Component
 
 object AutoFriendCommand {
 
@@ -17,7 +17,7 @@ object AutoFriendCommand {
 
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         dispatcher.register(
-            ClientCommandManager.literal("autofriend")
+            ClientCommands.literal("autofriend")
                 .executes(::toggleAutoFriend)
         )
     }
@@ -26,7 +26,7 @@ object AutoFriendCommand {
         HypixelAutoFriendConfig.autoFriendEnabled = !HypixelAutoFriendConfig.autoFriendEnabled
         val enabled = HypixelAutoFriendConfig.autoFriendEnabled
         context.source.sendFeedback(
-            Text.literal("Auto Friend: ${if (enabled) "\u00a7aON" else "\u00a7cOFF"}")
+            Component.literal("Auto Friend: ${if (enabled) "\u00a7aON" else "\u00a7cOFF"}")
         )
         return 1
     }

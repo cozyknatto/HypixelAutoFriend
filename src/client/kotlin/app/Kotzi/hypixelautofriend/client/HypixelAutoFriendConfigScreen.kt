@@ -1,12 +1,12 @@
 package app.Kotzi.hypixelautofriend.client
 
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.gui.screen.Screen
-import net.minecraft.client.gui.widget.ButtonWidget
-import net.minecraft.client.gui.widget.CheckboxWidget
-import net.minecraft.text.Text
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.Checkbox
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.network.chat.Component
 
-class HypixelAutoFriendConfigScreen(parent: Screen?) : Screen(Text.literal("Hypixel Auto Friend")) {
+class HypixelAutoFriendConfigScreen(parent: Screen?) : Screen(Component.literal("Hypixel Auto Friend")) {
 
     companion object {
         fun create(parent: Screen?): Screen = HypixelAutoFriendConfigScreen(parent)
@@ -20,67 +20,69 @@ class HypixelAutoFriendConfigScreen(parent: Screen?) : Screen(Text.literal("Hypi
         val startY = height / 4
 
         // Auto Friend Enabled
-        addDrawableChild(
-            CheckboxWidget.builder(
-                Text.literal("Automatically accept friend requests"),
-                textRenderer
+        addRenderableWidget(
+            Checkbox.builder(
+                Component.literal("Automatically accept friend requests"),
+                font
             )
                 .pos(centerX - 155, startY)
-                .checked(HypixelAutoFriendConfig.autoFriendEnabled)
-                .callback { _, checked ->
-                    HypixelAutoFriendConfig.autoFriendEnabled = checked
+                .selected(HypixelAutoFriendConfig.autoFriendEnabled)
+                .onValueChange { _, value ->
+                    HypixelAutoFriendConfig.autoFriendEnabled = value
                 }
                 .build()
         )
 
         // Hide Friend Request Message
-        addDrawableChild(
-            CheckboxWidget.builder(
-                Text.literal("Hide friend request message in chat"),
-                textRenderer
+        addRenderableWidget(
+            Checkbox.builder(
+                Component.literal("Hide friend request message in chat"),
+                font
             )
                 .pos(centerX - 155, startY + 24)
-                .checked(HypixelAutoFriendConfig.hideFriendRequestMessage)
-                .callback { _, checked ->
-                    HypixelAutoFriendConfig.hideFriendRequestMessage = checked
+                .selected(HypixelAutoFriendConfig.hideFriendRequestMessage)
+                .onValueChange { _, value ->
+                    HypixelAutoFriendConfig.hideFriendRequestMessage = value
                 }
                 .build()
         )
 
         // Only on Hypixel
-        addDrawableChild(
-            CheckboxWidget.builder(
-                Text.literal("Only when connected to Hypixel (recommended)"),
-                textRenderer
+        addRenderableWidget(
+            Checkbox.builder(
+                Component.literal("Only when connected to Hypixel (recommended)"),
+                font
             )
                 .pos(centerX - 155, startY + 48)
-                .checked(HypixelAutoFriendConfig.onlyOnHypixel)
-                .callback { _, checked ->
-                    HypixelAutoFriendConfig.onlyOnHypixel = checked
+                .selected(HypixelAutoFriendConfig.onlyOnHypixel)
+                .onValueChange { _, value ->
+                    HypixelAutoFriendConfig.onlyOnHypixel = value
                 }
                 .build()
         )
 
         // Done button
-        addDrawableChild(
-            ButtonWidget.builder(Text.literal("Done")) {
-                client?.setScreen(parentScreen)
-            }.dimensions(centerX - 100, startY + 84, 200, 20).build()
+        addRenderableWidget(
+            Button.builder(Component.literal("Done")) { _ ->
+                minecraft?.setScreen(parentScreen)
+            }.bounds(centerX - 100, startY + 84, 200, 20).build()
         )
     }
 
-    override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
-        // Don't use renderBackground() - Mod Menu already blurred; "Can only blur once per frame" in 1.21
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         context.fill(0, 0, width, height, 0xC0_10_10_10.toInt())
-        super.render(context, mouseX, mouseY, delta)
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 20, 0xFFFFFF)
+    }
+
+    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractRenderState(context, mouseX, mouseY, delta)
+        context.centeredText(font, title, width / 2, 20, 0xFFFFFF)
     }
 
     override fun removed() {
         HypixelAutoFriendConfig.save()
     }
 
-    override fun close() {
-        client?.setScreen(parentScreen)
+    override fun onClose() {
+        minecraft?.setScreen(parentScreen)
     }
 }
