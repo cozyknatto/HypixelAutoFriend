@@ -2,8 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.3.20"
-    id("fabric-loom") version "1.15-SNAPSHOT"
+    kotlin("jvm") version "2.4.21"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("maven-publish")
 }
 
@@ -32,14 +32,6 @@ loom {
             sourceSet("client")
         }
     }
-
-    runs {
-        all {
-            // Identity mappings remap class tweakers to "named" namespace, but Fabric Loader
-            // defaults to "official" runtime namespace. Force it to "named" so they match.
-            property("fabric.runtimeMappingNamespace", "named")
-        }
-    }
 }
 
 fabricApi {
@@ -55,31 +47,25 @@ repositories {
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
-    mappings(files("mappings/identity-mappings.jar"))
-    modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
-    modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_loader_version")}")
+    implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
+    implementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_loader_version")}")
 
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
-    modImplementation("com.terraformersmc:modmenu:${project.property("modmenu_version")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
+    implementation("com.terraformersmc:modmenu:${project.property("modmenu_version")}")
 }
 
 tasks.processResources {
-    val modVersion = project.version
-    val minecraftVersion = project.property("minecraft_version")!!
-    val loaderVersion = project.property("loader_version")!!
-    val kotlinLoaderVersion = project.property("kotlin_loader_version")!!
-
-    inputs.property("version", modVersion)
-    inputs.property("minecraft_version", minecraftVersion)
-    inputs.property("loader_version", loaderVersion)
+    inputs.property("version", project.version)
+    inputs.property("minecraft_version", project.property("minecraft_version"))
+    inputs.property("loader_version", project.property("loader_version"))
     filteringCharset = "UTF-8"
 
     filesMatching("fabric.mod.json") {
         expand(
-            "version" to modVersion,
-            "minecraft_version" to minecraftVersion,
-            "loader_version" to loaderVersion,
-            "kotlin_loader_version" to kotlinLoaderVersion
+            "version" to project.version,
+            "minecraft_version" to (project.property("minecraft_version") as String),
+            "loader_version" to (project.property("loader_version") as String),
+            "kotlin_loader_version" to (project.property("kotlin_loader_version") as String)
         )
     }
 }
@@ -97,15 +83,7 @@ tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.fromTarget(targetJavaVersion.toString()))
 }
 
-tasks.remapJar {
-    archiveVersion.set("")
-}
-
-// Identity mappings don't have an "intermediary" namespace, so sources remapping fails.
-tasks.named("remapSourcesJar") { enabled = false }
-
 tasks.jar {
-    archiveVersion.set("")
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }
     }

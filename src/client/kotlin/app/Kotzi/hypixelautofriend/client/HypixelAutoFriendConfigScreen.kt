@@ -64,7 +64,7 @@ class HypixelAutoFriendConfigScreen(parent: Screen?) : Screen(Component.literal(
         // Done button
         addRenderableWidget(
             Button.builder(Component.literal("Done")) { _ ->
-                minecraft?.setScreen(parentScreen)
+                minecraft.gui.setScreen(parentScreen)
             }.bounds(centerX - 100, startY + 84, 200, 20).build()
         )
     }
@@ -83,6 +83,6 @@ class HypixelAutoFriendConfigScreen(parent: Screen?) : Screen(Component.literal(
     }
 
     override fun onClose() {
-        minecraft?.setScreen(parentScreen)
+        minecraft.gui.setScreen(parentScreen)
     }
 }
